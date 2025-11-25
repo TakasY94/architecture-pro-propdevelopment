@@ -1,0 +1,13 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(client_owner, "Собственник", "Собственник жилья")
+Person(administrator, "Администратор", "Сотрудник prop-development")
+System(prop_development, "Prop-development", "Система управления жильем")
+System_Ext(smart_home_system, "Домофон", "Система умный домофон")
+
+Rel(client_owner, prop_development, "Сохраняет биометрические данные для распознавания лиц")
+Rel(administrator, prop_development, "Контролирует доступы, решает вручную нестандартные кейсы")
+
+Rel(prop_development, smart_home_system, "Проксирование запросов пользователя на открытие домофона/шлагбаума, отправка запроса на открытие при автоматическом распознавании по лицу/номеру")
+@enduml
