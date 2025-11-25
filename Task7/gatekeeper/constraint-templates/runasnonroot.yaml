@@ -1,0 +1,31 @@
+# gatekeeper/constraint-templates/k8spsprequiredsecuritycontext.yaml
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8spsprequiredsecuritycontext
+  annotations:
+    description: Requires pods to have certain security context fields set.
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sPSPRequiredSecurityContext
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8spsprequiredsecuritycontext
+
+        violation[{"msg": msg}] {
+          not input.review.object.spec.securityContext.runAsNonRoot == true
+          msg := "Containers must not run as root"
+        }
+        violation[{"msg": msg}] {
+          container := input.review.object.spec.containers[_]
+          not container.securityContext.runAsNonRoot == true
+          msg := sprintf("Container %v must not run as root", [container.name])
+        }
+        violation[{"msg": msg}] {
+          container := input.review.object.spec.containers[_]
+          not container.securityContext.readOnlyRootFilesystem == true
+          msg := sprintf("Container %v must have a read-only root filesystem", [container.name])
+        }
